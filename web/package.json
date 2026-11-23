@@ -18,10 +18,12 @@
     "@tanstack/react-query": "^5.104.5",
     "@tanstack/react-query-devtools": "^5.104.5",
     "axios": "^1.20.0",
+    "date-fns": "^4.4.0",
     "react": "^19.2.8",
     "react-calendar": "^6.0.1",
     "react-dom": "^19.2.8",
-    "react-router": "^8.5.1"
+    "react-router": "^8.5.1",
+    "sass-embedded": "^1.108.2"
   },
   "devDependencies": {
     "@babel/core": "^7.29.7",
@@ -45,11 +47,17 @@
     "vite": "^8.2.2",
     "vite-plugin-mkcert": "^2.1.0"
   },
+  "overrides": {
+    "minimatch": "^11.0.6"
+  },
   "lint-staged": {
     "*.{ts,tsx}": [
       "eslint --fix --max-warnings=0",
       "prettier --write"
     ],
     "*.{json,md,css}": "prettier --write"
+  },
+  "allowScripts": {
+    "@parcel/watcher@2.6.0": true
   }
 }
