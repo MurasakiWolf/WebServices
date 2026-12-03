@@ -509,7 +509,7 @@ Notas didácticas:
 El contexto de build es la raíz del repo (por eso el `.` final).
 
 ```powershell
-docker build -f src/WebService.Api/Dockerfile -t WebService-api:dev .
+docker build -f src/WebService.Api/Dockerfile -t webservice-api:dev .
 ```
 
 ✅ Esperado: la última línea de salida incluye `naming to docker.io/library/WebService-api:dev`.
@@ -517,7 +517,7 @@ docker build -f src/WebService.Api/Dockerfile -t WebService-api:dev .
 🔎 Verifica:
 
 ```powershell
-docker images WebService-api
+docker images webservice-api
 ```
 
 Debe aparecer `WebService-api` con tag `dev`.
@@ -525,7 +525,7 @@ Debe aparecer `WebService-api` con tag `dev`.
 **Prueba mínima de arranque.** ⏳ Bloquea la terminal hasta `Ctrl+C`:
 
 ```powershell
-docker run --rm -p 5000:8080 WebService-api:dev
+docker run --rm -p 5000:8080 webservice-api:dev
 ```
 
 ✅ Esperado: aparece `Now listening on: http://[::]:8080` y también un error de conexión a la base de datos (`An error occurred during database migration.` con un `Npgsql`/`Connection refused`). **Es esperado**: este contenedor corre solo, sin `db` (en Parte D se conectan). Las migraciones se intentan antes de que Kestrel arranque, así que el error puede salir antes que la línea `Now listening`. Detén con `Ctrl+C` (`--rm` borra el contenedor).
