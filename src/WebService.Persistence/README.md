@@ -28,7 +28,7 @@ Depends only on `WebService.Domain`.
 - **`WebService.Api`** registers `AppDbContext` (`AddDbContext` +
   `UseSqlite`) and runs `MigrateAsync()` + `SeedDataAsync` at startup. It
   reaches this project through `WebService.Application`.
-- **`tests/WebService.UnitTests`** references it directly and builds its own
+- **`tests/WebService.Api.UnitTests`** references it directly and builds its own
   `AppDbContext` in `GlobalTestSetup`.
 
 ## Working with migrations
@@ -43,7 +43,7 @@ dotnet ef database update -p src/WebService.Persistence -s src/WebService.Api
 ```
 
 Both `WebService.Api` (on every startup) and
-`tests/WebService.UnitTests` (once, in `GlobalTestSetup`) call
+`tests/WebService.Api.UnitTests` (once, in `GlobalTestSetup`) call
 `context.Database.MigrateAsync()` themselves — you generally don't need to
 run `database update` manually against those; it's mainly useful for
 inspecting the schema directly.

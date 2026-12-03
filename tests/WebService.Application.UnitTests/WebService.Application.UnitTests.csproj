@@ -19,6 +19,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\WebService.Application\WebService.Application.csproj" />
     <ProjectReference Include="..\..\src\WebService.Domain\WebService.Domain.csproj" />
+    <ProjectReference Include="..\..\src\WebService.Persistence\WebService.Persistence.csproj" />
   </ItemGroup>
 
   <ItemGroup>

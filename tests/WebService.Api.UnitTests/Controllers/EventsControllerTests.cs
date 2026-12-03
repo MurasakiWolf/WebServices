@@ -9,14 +9,17 @@ using WebService.Application.Events.Queries;
 using WebService.Domain;
 using WebService.Persistence;
 
-namespace WebService.UnitTests.Controllers;
+namespace WebService.Api.UnitTests.Controllers;
 
 [TestFixture]
 public class EventsControllerTests
 {
     private ServiceProvider _serviceProvider = null!;
     private EventsController _eventsController = null!;
+
+    // Events created by these tests. They are removed in TearDown so the shared seeded rows stay untouched.
     private readonly List<string> _ownedEventIds = [];
+
     private static AppDbContext Db => GlobalTestSetup.AppDbContext;
 
     [SetUp]
@@ -40,7 +43,7 @@ public class EventsControllerTests
 
     //Create a Db copy for each test, instead of one Db set for all test.
     [TearDown]
-    public async Task TearDownAsync()
+    public async Task TearDown()
     {
         foreach (var id in _ownedEventIds)
         {
@@ -56,7 +59,7 @@ public class EventsControllerTests
     }
 
     [Test]
-    public async Task GetEventsAsync_WhenEventsExists_ReturnsAllEvents_Async()
+    public async Task GetEventsAsync_WhenEventsExists_ReturnsAllEvents()
     {
         // Arrange
         var expectedCount = await Db.Events.CountAsync();
@@ -68,7 +71,7 @@ public class EventsControllerTests
     }
 
     [Test]
-    public async Task GetEventDetailAsync_WhenEventExists_ReturnsMatchingEvent_Async()
+    public async Task GetEventDetailAsync_WhenEventExists_ReturnsMatchingEvent()
     {
         // Arrange
         var existing = await Db.Events.FirstAsync();
@@ -96,7 +99,7 @@ public class EventsControllerTests
     }
 
     [Test]
-    public async Task CreateEventAsync_WhenEventIsValid_ReturnsIdAndPersistEvent_Async()
+    public async Task CreateEventAsync_WhenEventIsValid_ReturnsIdAndPersistEvent()
     {
         //Arrange
         var newEvent = NewEvent("Controller create test");
@@ -110,6 +113,76 @@ public class EventsControllerTests
         Assert.That(stored, Is.Not.Null);
 
     }
+
+    [Test]
+    public async Task EditEventAsync_WhenEventExists_ReturnsNoContentAndUpdatesTitle()
+    {
+        // Arrange
+        var owned = await AddOwnedEventAsync("Before edit");
+        var edited = NewEvent(owned.Id, "After edit");
+
+        // Act
+        var result = await _eventsController.EditEventAsync(edited);
+
+        // Assert
+        Assert.That(result, Is.InstanceOf<NoContentResult>());
+        var stored = await Db.Events.AsNoTracking().FirstAsync(e => e.Id == owned.Id);
+        Assert.That(stored.Title, Is.EqualTo("After edit"));
+    }
+
+    [Test]
+    public void EditEventAsync_WhenEventDoesntExist_ThrowsEventNotFound()
+    {
+        // Arrange
+        var edited = NewEvent(Guid.NewGuid().ToString(), "Ghost");
+
+        // Act & Assert
+        var ex = Assert.ThrowsAsync<Exception>(
+            () => _eventsController.EditEventAsync(edited));
+
+        Assert.That(ex!.Message, Is.EqualTo("Event not found"));
+    }
+
+
+    [Test]
+    public async Task DeleteEventAsync_WhenEventExists_ReturnsOkAndRemovesEvent()
+    {
+        // Arrange
+        var owned = await AddOwnedEventAsync("To delete");
+
+        // Act
+        var result = await _eventsController.DeleteEventAsync(owned.Id);
+
+        // Assert
+        Assert.That(result, Is.InstanceOf<OkResult>());
+        var remaining = await Db.Events.AsNoTracking()
+            .AnyAsync(e => e.Id == owned.Id);
+
+        Assert.That(remaining, Is.False);
+    }
+
+    [Test]
+    public void DeleteEventAsync_WhenEventDoesntExist_ThrowsEventNotFound()
+    {
+        // Arrange
+        var nonExistentId = Guid.NewGuid().ToString();
+
+        // Act & Assert
+        var ex = Assert.ThrowsAsync<Exception>(
+            () => _eventsController.DeleteEventAsync(nonExistentId));
+
+        Assert.That(ex!.Message, Is.EqualTo("Event not found"));
+    }
+
+
+    private async Task<Event> AddOwnedEventAsync(string title)
+    {
+        var @event = NewEvent(title: title);
+        Db.Events.Add(@event);
+        await Db.SaveChangesAsync();
+        _ownedEventIds.Add(@event.Id);
+        return @event;
+    }
     private static Event NewEvent(string? id = null, string title = "Test event") => new()
     {
         Id = id ?? Guid.NewGuid().ToString(),
@@ -120,4 +193,7 @@ public class EventsControllerTests
         Venue = "Test venue",
         Date = DateTime.UtcNow.AddDays(7)
     };
+
+
+
 }

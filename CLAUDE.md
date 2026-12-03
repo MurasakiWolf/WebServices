@@ -15,10 +15,10 @@ dotnet build WebService.slnx                 # build everything
 dotnet run --project src/WebService.Api      # run the API (https://localhost:5001)
 
 dotnet test tests/WebService.Application.UnitTests  # mapper tests (no database, no HTTP)
-dotnet test tests/WebService.UnitTests       # controller tests — currently does NOT compile (WebServiceTests still calls new EventsController(AppDbContext))
+dotnet test tests/WebService.Api.UnitTests       # controller tests — currently does NOT compile (WebServiceTests still calls new EventsController(AppDbContext))
 
-dotnet test tests/WebService.UnitTests --filter "FullyQualifiedName~EventsControllerTests"  # single fixture
-dotnet test tests/WebService.UnitTests --filter "Name=GetEventDetailAsync_WhenEventDoesntExist_ReturnsNotFound"  # single test
+dotnet test tests/WebService.Api.UnitTests --filter "FullyQualifiedName~EventsControllerTests"  # single fixture
+dotnet test tests/WebService.Api.UnitTests --filter "Name=GetEventDetailAsync_WhenEventDoesntExist_ReturnsNotFound"  # single test
 ```
 
 EF Core migrations (project = Persistence, startup = Api):
@@ -69,7 +69,7 @@ Vite + React 19 + MUI 9 + axios, TypeScript. Very early state — `App.tsx` fetc
 
 ### Testing conventions
 
-Unit tests (`tests/WebService.UnitTests`) use NUnit, target the Api project's controllers directly (no `WebApplicationFactory`/HTTP layer), and share one SQLite `AppDbContext` seeded once per test run via `[SetUpFixture] GlobalTestSetup` (`OneTimeSetUp`/`OneTimeTearDown`), not per-test. Because the DB and seed data are shared across the whole fixture run, tests read existing seeded rows (e.g. `Events.FirstAsync()`) rather than asserting on hardcoded fixture data — keep new tests in that style so they don't depend on ordering or count assumptions that seeding could invalidate.
+Unit tests (`tests/WebService.Api.UnitTests`) use NUnit, target the Api project's controllers directly (no `WebApplicationFactory`/HTTP layer), and share one SQLite `AppDbContext` seeded once per test run via `[SetUpFixture] GlobalTestSetup` (`OneTimeSetUp`/`OneTimeTearDown`), not per-test. Because the DB and seed data are shared across the whole fixture run, tests read existing seeded rows (e.g. `Events.FirstAsync()`) rather than asserting on hardcoded fixture data — keep new tests in that style so they don't depend on ordering or count assumptions that seeding could invalidate.
 
 ## Reference docs
 

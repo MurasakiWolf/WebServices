@@ -18,6 +18,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\src\WebService.Api\WebService.Api.csproj" />
+    <ProjectReference Include="..\..\src\WebService.Application\WebService.Application.csproj" />
     <ProjectReference Include="..\..\src\WebService.Persistence\WebService.Persistence.csproj" />
   </ItemGroup>
 

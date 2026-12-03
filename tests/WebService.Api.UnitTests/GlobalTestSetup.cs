@@ -1,17 +1,17 @@
-﻿using WebService.Persistence;
 using Microsoft.EntityFrameworkCore;
+using WebService.Persistence;
 
-namespace WebService.UnitTests;
+namespace WebService.Api.UnitTests;
 
 [SetUpFixture]
 public class GlobalTestSetup
 {
-    public static AppDbContext AppDbContext { get; private set; }
+    public static AppDbContext AppDbContext { get; private set; } = null!;
 
     [OneTimeSetUp]
     public async Task Setup()
     {
-        DbContextOptions<AppDbContext> options = 
+        DbContextOptions<AppDbContext> options =
             new DbContextOptionsBuilder<AppDbContext>()
                 .UseSqlite("Data source=webservice.db")
                 .Options;
