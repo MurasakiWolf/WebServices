@@ -1,8 +1,8 @@
-using WebService.Persistence;
 using Microsoft.EntityFrameworkCore;
-using WebService.Application.Events.Queries;
 using WebService.Application.Core;
 using WebService.Application.Core.Mapping;
+using WebService.Application.Events.Queries;
+using WebService.Persistence;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,7 +10,8 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddControllers();
 builder.Services.AddDbContext<AppDbContext>(opt =>
 {
-    opt.UseSqlite(builder.Configuration.GetConnectionString("SqliteConnection"));
+    opt.UseNpgsql(builder.Configuration.GetConnectionString("DefaultConnection"));
+
 });
 builder.Services.AddCors();
 builder.Services.AddMediatR(opt =>
