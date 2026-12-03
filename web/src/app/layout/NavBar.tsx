@@ -35,14 +35,12 @@ export default function NavBar() {
                 </Typography>
               </MenuItem>
             </MenuList>
-
             <MenuList disablePadding sx={{ display: 'flex' }}>
               <MenuItemLink to="/activities"> Activities </MenuItemLink>
-              <MenuItemLink to="/createActivity">
-                {' '}
-                Create Activity{' '}
-              </MenuItemLink>
+              <MenuItemLink to="/createActivity">Create Activity</MenuItemLink>
+              <MenuItemLink to="/counter">Counter</MenuItemLink>
             </MenuList>
+            User menu
           </Toolbar>
         </Container>
       </AppBar>
